@@ -20,7 +20,7 @@ Nothing in that exchange is typed by you. The game and the model talk through th
 A public instance runs on Cloudflare, with no sign-in:
 
 ```
-https://emojio.sn0wm1ku.workers.dev/mcp
+https://emojio.yukihime.cc/mcp
 ```
 
 Add that URL as a custom connector in an MCP host that supports MCP Apps (for example Claude),
@@ -129,8 +129,9 @@ quit and reopen the app:
 Worker, with one Durable Object per game. It uses Cloudflare's
 [`cf` CLI](https://developers.cloudflare.com/cf/), installed in the project.
 
-1. Put your own account id in `packages/emojio-worker/cloudflare.config.ts`, or set
-   `CLOUDFLARE_ACCOUNT_ID`.
+1. In `packages/emojio-worker/cloudflare.config.ts`, put your own account id (or set
+   `CLOUDFLARE_ACCOUNT_ID`), and replace `domains` with a hostname in a zone you own. To use
+   the free `workers.dev` address instead, remove `domains` and set `workersDev: true`.
 2. Sign in once: `pnpm --filter emojio-worker exec cf auth login`
 3. Deploy: `pnpm run deploy`
 

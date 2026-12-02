@@ -8,6 +8,9 @@ export default defineConfig({
     name: "emojio",
     compatibilityDate: "2026-11-27",
     entrypoint,
+    // Served on the custom domain only; the workers.dev address is switched off.
+    domains: ["emojio.yukihime.cc"],
+    workersDev: false,
     exports: {
       // One room per game. Rooms keep their state in memory; SQLite is the storage engine
       // Cloudflare requires for new classes.
