@@ -173,6 +173,10 @@ sh scripts/ci.sh   # frozen install, dependency audit, then check
 
 This repository follows the [OSBR handbook](https://handbook.osbrjp.com).
 
+## Licence
+
+[MIT](LICENSE).
+
 ## Design notes
 
 **Security: ASVS Level 1.** The server handles no personal data, credentials or money, stores
