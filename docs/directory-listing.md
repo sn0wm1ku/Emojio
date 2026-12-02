@@ -32,7 +32,7 @@ submitting.
 | Documentation  |             | <https://github.com/sn0wm1ku/Emojio>                                        |
 | Privacy policy |             | <https://emojio.yukihime.cc/privacy>                                        |
 | Support        |             | <sn0wm1ku@yukihime.cc>                                                      |
-| Icon           | required    | To be made: see [Before submitting](#before-submitting)                     |
+| Icon           | optional    | Left empty: the portal uses the favicon from the server's URL               |
 
 **Description** (2,000 characters at most; this is about 650)
 
@@ -153,9 +153,12 @@ Run both commands again after each deployment.
 - [ ] Play a full game in Claude with the deployed server, once in the light theme and once in
       the dark, and confirm the model still hosts well.
 - [ ] Retake the screenshots inside Claude during that play-through.
-- [ ] Make an icon. The portal requires one and the docs give no size or format; a square PNG
-      or SVG of the game's own drawing is the safe choice. Leave Claude's and Anthropic's names
-      out of it.
+- [ ] Check the icon. The portal's form (seen 2 December 2026) makes it optional and uses the
+      favicon from the server's URL. The home page's favicon is an inline emoji, and the form's
+      preview showed a plain "E"; if the listing needs a picture, serve a real `/favicon.ico` or
+      give the form a custom icon URL.
+- [ ] After deploying, reconnect the connector in the form's Source step. Its Content step
+      reads the tools live and asked for `annotations.title` on each, which the code now sends.
 - [ ] Confirm `sn0wm1ku@yukihime.cc` receives mail: review updates and security reports go there.
 - [ ] Stop Cloudflare adding its script to the pages. The live `/privacy` page ends with a
       Cloudflare bot-detection script (`/cdn-cgi/challenge-platform/scripts/jsd/main.js`) that
