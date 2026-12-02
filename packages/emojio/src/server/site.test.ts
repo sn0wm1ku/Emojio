@@ -1,28 +1,15 @@
-// Small tests for the public pages: what a visitor and a directory reviewer must find there.
+// Small tests for the privacy policy and the facts the public pages share.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  CONTACT_EMAIL,
-  EXAMPLE_PROMPTS,
-  homePage,
-  PAGE_HEADERS,
-  privacyPage,
-  REPOSITORY_URL,
-} from "./site.ts";
+import { CONTACT_EMAIL, EXAMPLE_PROMPTS, REPOSITORY_URL } from "../site-content.ts";
+import { PAGE_HEADERS, privacyPage } from "./site.ts";
 
-const HOME = homePage("https://emojio.example");
 const PRIVACY = privacyPage();
 
-test("the home page gives the connector address, the source and a support contact", () => {
-  assert.match(HOME, /<code class="address">https:\/\/emojio\.example\/mcp<\/code>/);
-  assert.ok(HOME.includes(`href="${REPOSITORY_URL}"`));
-  assert.ok(HOME.includes(`href="mailto:${CONTACT_EMAIL}"`));
-  assert.ok(HOME.includes('href="/privacy"'));
-});
-
-test("the home page offers at least three example prompts", () => {
+test("there are at least three example prompts, a source link and a contact address", () => {
   assert.ok(EXAMPLE_PROMPTS.length >= 3);
-  EXAMPLE_PROMPTS.forEach((prompt) => assert.ok(HOME.includes(prompt), prompt));
+  assert.match(REPOSITORY_URL, /^https:\/\/github\.com\//);
+  assert.match(CONTACT_EMAIL, /^[^@\s]+@[^@\s]+$/);
 });
 
 test("the privacy policy says what is relayed, what is logged, and whom to contact", () => {
@@ -31,14 +18,14 @@ test("the privacy policy says what is relayed, what is logged, and whom to conta
   assert.match(PRIVACY, /speech bubble/);
   assert.match(PRIVACY, /Cloudflare/);
   assert.ok(PRIVACY.includes(`href="mailto:${CONTACT_EMAIL}"`));
+  assert.ok(PRIVACY.includes(`href="${REPOSITORY_URL}"`));
+  assert.ok(PRIVACY.includes('href="/"'));
 });
 
-test("both pages are complete documents that run no script and load nothing from outside", () => {
-  [HOME, PRIVACY].forEach((html) => {
-    assert.match(html, /^<!doctype html>\n<html lang="en">/);
-    assert.equal((html.match(/<h1>/g) ?? []).length, 1);
-    assert.doesNotMatch(html, /<script/);
-    assert.doesNotMatch(html, /<(link|img)[^>]+(src|href)=["']https?:/);
-  });
+test("the policy is a complete document that runs no script and loads nothing from outside", () => {
+  assert.match(PRIVACY, /^<!doctype html>\n<html lang="en">/);
+  assert.equal((PRIVACY.match(/<h1>/g) ?? []).length, 1);
+  assert.doesNotMatch(PRIVACY, /<script/);
+  assert.doesNotMatch(PRIVACY, /<(link|img)[^>]+(src|href)=["']https?:/);
   assert.match(PAGE_HEADERS["content-security-policy"] ?? "", /default-src 'none'/);
 });

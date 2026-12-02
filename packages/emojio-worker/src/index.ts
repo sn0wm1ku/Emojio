@@ -10,7 +10,7 @@ import type { GameEvent } from "../../emojio/src/game/game.ts";
 import { buildServer, DEFAULT_TIMING } from "../../emojio/src/server/app.ts";
 import { memoryRoom } from "../../emojio/src/server/memory-room.ts";
 import type { Message, Posted, Rooms, Wait } from "../../emojio/src/server/ports.ts";
-import { homePage, PAGE_HEADERS, privacyPage } from "../../emojio/src/server/site.ts";
+import { PAGE_HEADERS, privacyPage } from "../../emojio/src/server/site.ts";
 
 // One game's room. Cloudflare requires a class here; it only forwards to the room functions.
 // Every request for one game id reaches the same instance, one at a time.
@@ -89,13 +89,13 @@ const mcp = createMcpHandler(() =>
 
 export default {
   fetch(request) {
-    const { pathname, origin } = new URL(request.url);
+    const { pathname } = new URL(request.url);
     if (pathname === "/mcp") return mcp.fetch(request);
-    // The pages for people: what this is, how to connect, and the privacy policy.
+    // The home page and its files are static assets, served before this handler runs. What
+    // reaches here is the privacy policy, or an address that does not exist.
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed\n", { status: 405, headers: { allow: "GET, HEAD" } });
     }
-    if (pathname === "/") return new Response(homePage(origin), { headers: PAGE_HEADERS });
     if (pathname === "/privacy") return new Response(privacyPage(), { headers: PAGE_HEADERS });
     return new Response("Not found\n", { status: 404 });
   },

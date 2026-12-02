@@ -1,44 +1,34 @@
-// The public pages the HTTP server shows to a person: a home page and a privacy policy.
-// Plain strings, no scripts, nothing loaded from the network. No Node or Cloudflare APIs.
-// Every statement in the privacy policy describes what the code in this repository does;
-// change the code and the policy together.
-import { STAGES } from "../game/levels.ts";
+// The privacy policy the HTTP server shows at /privacy. A plain string: no scripts, nothing
+// loaded from the network, readable without JavaScript. No Node or Cloudflare APIs.
+// (The home page is a Vue page in packages/emojio-worker.)
+// Every statement in the policy describes what the code in this repository does; change the
+// code and the policy together.
+import { CONTACT_EMAIL, REPOSITORY_URL } from "../site-content.ts";
 import { MAX_SPEECH } from "./ports.ts";
 
-export const REPOSITORY_URL = "https://github.com/sn0wm1ku/Emojio";
-export const CONTACT_EMAIL = "sn0wm1ku@yukihime.cc";
 export const POLICY_DATE = "2 December 2026";
 
-// Prompts a person can paste into a chat with the connector switched on.
-export const EXAMPLE_PROMPTS: readonly string[] = [
-  "Let's play Emojio.",
-  "Open Emojio on stage 2, and explain the controls in Japanese.",
-  "I want to try Emojio again. Cheer me on if I lose.",
-];
-
+// The same sky, ink and rounded headings as the home page.
 const STYLE = `
-  :root { color-scheme: light dark; --ink: #1c1b22; --paper: #fbfaf7; --soft: #5d5a66;
-    --line: #d9d5cc; --accent: #0b6e4f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #ecebf2; --paper: #17161c; --soft: #a9a6b5; --line: #3a3844; --accent: #6fd3a8; }
-  }
+  :root { color-scheme: light; --ink: #14202b; --soft: #44566a; --sky: #dff2ff;
+    --paper: #ffffff; --line: #b9d9ee; --grass: #0f8f2c; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink);
-    font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; }
-  h2 { font-size: 1.25rem; margin: 2.25rem 0 0.5rem; }
-  p, ul, ol { margin: 0 0 1rem; }
+  body { margin: 0; background: var(--sky); color: var(--ink);
+    font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 44rem; margin: 2rem auto 4rem; padding: 2.5rem 2rem; background: var(--paper);
+    border-radius: 1.5rem; }
+  @media (max-width: 46rem) { main { margin: 0; border-radius: 0; padding: 2rem 1.25rem; } }
+  h1, h2 { font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui,
+    sans-serif; line-height: 1.2; }
+  h1 { font-size: 2.25rem; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.3rem; margin: 2.25rem 0 0.5rem; }
+  p, ul { margin: 0 0 1rem; }
   li { margin-bottom: 0.35rem; }
-  a { color: var(--accent); }
-  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  code { font: 0.95em ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+  a { color: var(--grass); font-weight: 600; }
+  a:focus-visible { outline: 3px solid var(--grass); outline-offset: 2px; border-radius: 2px; }
   .lede { font-size: 1.2rem; color: var(--soft); }
-  .scene { font-size: 2rem; letter-spacing: 0.15em; margin: 1.5rem 0; }
-  .address { display: block; padding: 0.75rem 1rem; border: 1px solid var(--line);
-    border-radius: 0.5rem; }
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
-    color: var(--soft); font-size: 0.95rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 3rem; padding-top: 1.25rem;
+    border-top: 2px solid var(--line); }
 `;
 
 // The favicon is an inline emoji, so the page asks the server for nothing else.
@@ -46,92 +36,19 @@ const ICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E" +
   "%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%83%E2%80%8D%E2%99%80%EF%B8%8F%3C/text%3E%3C/svg%3E";
 
-const page = (title: string, description: string, body: string): string => `<!doctype html>
+export const privacyPage = (): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<meta name="description" content="${description}">
+<title>Emojio privacy policy</title>
+<meta name="description" content="What the Emojio demonstration server does and does not do with data.">
 <link rel="icon" href="${ICON}">
 <style>${STYLE}</style>
 </head>
 <body>
 <main>
-${body}
-<footer>
-<p><a href="/">Emojio</a> · <a href="/privacy">Privacy</a> ·
-<a href="${REPOSITORY_URL}">Source on GitHub</a> ·
-<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
-</footer>
-</main>
-</body>
-</html>
-`;
-
-const item = (text: string): string => `<li>${text}</li>`;
-
-export const homePage = (origin: string): string =>
-  page(
-    "Emojio: a game and an AI model reacting to each other",
-    "Emojio is an emoji platform game served as an MCP App, built to show a game and an AI model talking to each other.",
-    `<h1>Emojio</h1>
-<p class="lede">A small platform game drawn entirely with emoji, built to show a game and an AI
-model reacting to each other.</p>
-<p class="scene" aria-hidden="true">🏃‍♀️ 🎁 🧸 🐌 🌵🔥 🏁</p>
-<p>Emojio is an MCP App: a server whose tool opens a playable game inside your chat. The game
-screen has no words of its own. The model is its host: it welcomes you and explains the controls
-in your language, in a speech bubble inside the game. When you run out of lives it encourages
-you with a tip, and when you clear both stages (${STAGES.map((stage) => stage.name).join(" and ")})
-it congratulates you and closes the game.</p>
-
-<h2>Connect</h2>
-<p>Add this address as a custom connector in an MCP host that supports MCP Apps, such as
-Claude. It needs no sign-in.</p>
-<p><code class="address">${origin}/mcp</code></p>
-<p>Then start a new chat and try one of these:</p>
-<ul>
-${EXAMPLE_PROMPTS.map((prompt) => item(`“${prompt}”`)).join("\n")}
-</ul>
-
-<h2>How to play</h2>
-<ul>
-<li>Move with the arrow keys, or A and D. Jump with Space; hold it to jump higher.</li>
-<li>Run right and reach the 🏁 flag. Land on critters to squash them.</li>
-<li>Bump 🎁 boxes from below for a coin or a 🧸 teddy. A teddy makes you big, and being big
-saves you from one hit.</li>
-<li>Anything burning or glowing red hurts. So does falling into a pit. You have 3 lives.</li>
-</ul>
-
-<h2>Tools</h2>
-<ul>
-<li><code>play-emojio</code> opens the game.</li>
-<li><code>await-emojio-event</code> shows the model's words in the game, then waits for game
-over or all clear.</li>
-<li><code>end-emojio</code> closes the game window.</li>
-</ul>
-<p>Two more tools are used only by the game itself, to report an outcome and to receive the
-model's words.</p>
-
-<h2>Help and troubleshooting</h2>
-<ul>
-<li><strong>The game does not appear.</strong> Your host must support MCP Apps. Switch the
-connector on for the conversation, then ask again in a new chat.</li>
-<li><strong>The keys do nothing.</strong> Click the game once so it has keyboard focus.</li>
-<li><strong>The model stays silent after the game ends.</strong> A short line appears in your
-message box instead; press Send.</li>
-</ul>
-<p>Questions, problems and bug reports: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>,
-or open an issue on <a href="${REPOSITORY_URL}/issues">GitHub</a>. The full documentation and
-source code are in the <a href="${REPOSITORY_URL}">repository</a>, under the MIT licence.</p>
-<p>This is a free demonstration with no uptime promise.</p>`,
-  );
-
-export const privacyPage = (): string =>
-  page(
-    "Emojio privacy policy",
-    "What the Emojio demonstration server does and does not do with data.",
-    `<h1>Privacy policy</h1>
+<h1>Privacy policy</h1>
 <p class="lede">Emojio has no accounts, asks for no personal information, and stores nothing.</p>
 <p>Last updated ${POLICY_DATE}. This policy covers the Emojio server at this address and the
 game it serves. It is operated by sn0wm1ku as a free demonstration.</p>
@@ -180,10 +97,19 @@ directed at children. It collects no information from anyone, of any age.</p>
 <p>If this policy changes, the date above changes with it. The server's source code is public,
 so every statement here can be checked in the
 <a href="${REPOSITORY_URL}">repository</a>. Questions and requests:
-<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>`,
-  );
+<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
 
-// Headers for both pages: no scripts, nothing from other origins, no framing.
+<nav aria-label="Site">
+<a href="/">Emojio home</a>
+<a href="${REPOSITORY_URL}">Source on GitHub</a>
+<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
+</nav>
+</main>
+</body>
+</html>
+`;
+
+// Headers for the policy page: no scripts, nothing from other origins, no framing.
 export const PAGE_HEADERS: Readonly<Record<string, string>> = {
   "content-type": "text/html; charset=utf-8",
   "content-security-policy":

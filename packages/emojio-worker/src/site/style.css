@@ -1,0 +1,588 @@
+/* The home page. Colours are sampled from the game's two stages. */
+:root {
+  color-scheme: light;
+  --sky: #8ed4ff;
+  --sky-pale: #e9f6ff;
+  --grass: #17b317;
+  --grass-deep: #0b7a25;
+  --soil: #7a4720;
+  --cave: #24163a;
+  --cave-tile: #a528e8;
+  --ember: #ffb347;
+  --ink: #14202b;
+  --ink-soft: #3d4f61;
+  --paper: #ffffff;
+  --tile: 3rem;
+  --round:
+    ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui,
+    sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.125rem/1.6 var(--text);
+}
+
+h1,
+h2 {
+  font-family: var(--round);
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin-bottom: 1rem;
+}
+
+p {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+}
+
+a {
+  color: var(--grass-deep);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0 0.4em;
+  border: 2px solid currentColor;
+  border-radius: 0.4em;
+  font: 600 0.85em/1.5 var(--round);
+  text-align: center;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+}
+
+/* --- Sky: the opening, under Sunny Meadow --------------------------------------------- */
+
+.sky {
+  background: linear-gradient(var(--sky), #b9e5ff);
+  overflow: hidden;
+}
+
+.sky__inner {
+  padding-top: clamp(3rem, 9vw, 6rem);
+}
+
+.sky__title {
+  font-size: clamp(4rem, 15vw, 9rem);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.sky__lede {
+  font: 700 clamp(1.3rem, 3vw, 1.9rem) / 1.25 var(--round);
+  margin: 0.5rem 0 2rem;
+  max-width: 24ch;
+}
+
+.sky__note {
+  color: var(--ink-soft);
+  margin: 0.9rem 0 2rem;
+}
+
+.sky__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin: 0;
+  max-width: none;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 1.05rem/1.2 var(--round);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--grass-deep);
+}
+
+.link {
+  color: var(--ink);
+}
+
+/* The speech bubble: the model's words, as the game shows them. */
+.bubble {
+  display: inline-block;
+  max-width: 44ch;
+  margin: 0;
+  padding: 0.8rem 1.1rem;
+  border-radius: 1.1rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0.35rem 0 rgb(20 32 43 / 0.18);
+}
+
+.bubble--hero {
+  position: relative;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  padding: 1.1rem 1.4rem;
+}
+
+.bubble--hero::after {
+  content: "";
+  position: absolute;
+  left: 2.5rem;
+  bottom: -1.1rem;
+  border: 0.7rem solid transparent;
+  border-top-color: var(--paper);
+  border-left-color: var(--paper);
+}
+
+/* The strip of level the title stands on. */
+.scene {
+  position: relative;
+  height: 6.5rem;
+  margin-top: 2rem;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.scene__item,
+.scene__runner {
+  position: absolute;
+  bottom: -0.15rem;
+}
+
+.scene__item--tree {
+  left: 6%;
+  font-size: 4.2rem;
+}
+.scene__item--gift {
+  left: 30%;
+  bottom: 3.2rem;
+}
+.scene__item--snail {
+  left: 52%;
+  font-size: 2.4rem;
+  transform: scaleX(-1);
+}
+.scene__item--cactus {
+  left: 70%;
+}
+.scene__item--flag {
+  right: 5%;
+  font-size: 4rem;
+}
+
+/* The athlete emoji faces left, so she is mirrored to run right. She runs in once. */
+.scene__runner {
+  left: 18%;
+  transform: scaleX(-1);
+  animation: run-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes run-in {
+  from {
+    left: -4rem;
+  }
+}
+
+/* On a narrow screen the strip is short, so it carries less. */
+@media (max-width: 40rem) {
+  .scene {
+    font-size: 2.2rem;
+    height: 5rem;
+  }
+  .scene__item--tree {
+    left: 2%;
+    font-size: 3rem;
+  }
+  .scene__item--gift {
+    bottom: 2.6rem;
+    left: 34%;
+  }
+  .scene__item--snail {
+    display: none;
+  }
+  .scene__item--cactus {
+    left: 62%;
+  }
+  .scene__item--flag {
+    right: 3%;
+    font-size: 2.8rem;
+  }
+}
+
+.tiles {
+  height: calc(var(--tile) * 2);
+  background-size:
+    var(--tile) 100%,
+    100% var(--tile),
+    100% 100%;
+}
+
+.tiles--meadow {
+  background-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.14) 2px, transparent 2px),
+    linear-gradient(rgb(255 255 255 / 0.22), transparent 30%),
+    linear-gradient(var(--grass) 50%, var(--soil) 50%);
+}
+
+.tiles--cave {
+  background-color: var(--cave);
+  background-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.25) 2px, transparent 2px),
+    linear-gradient(rgb(255 255 255 / 0.25), transparent 30%),
+    linear-gradient(var(--cave-tile) 50%, #7d1bb8 50%);
+}
+
+/* --- Bands: the daylight sections ------------------------------------------------------ */
+
+.band {
+  padding: clamp(3rem, 8vw, 5.5rem) 0;
+}
+
+.band--tint {
+  background: var(--sky-pale);
+}
+
+.band__intro {
+  margin-bottom: 2rem;
+}
+
+.band__small {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+/* --- Carousel -------------------------------------------------------------------------- */
+
+.carousel__track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 1.25rem;
+  background: var(--ink);
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.carousel__figure {
+  margin: 0;
+}
+
+.carousel__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.carousel__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  padding: 1rem 1.25rem 1.2rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.carousel__caption strong {
+  font-family: var(--round);
+}
+
+.carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.carousel__step {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.carousel__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel__dots {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each dot is a 1.5rem target with a smaller mark inside. */
+.carousel__dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__dot::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #9db4c6;
+}
+
+.carousel__dot[aria-current="true"]::before {
+  width: 1.1rem;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+/* --- The exchange ---------------------------------------------------------------------- */
+
+.talk {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 56rem) {
+  .talk {
+    grid-template-columns: 5fr 6fr;
+    align-items: start;
+  }
+}
+
+.exchange {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exchange__line {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+
+.exchange__line--game {
+  justify-items: end;
+}
+
+.exchange__who {
+  font: 700 0.9rem/1 var(--round);
+  color: var(--ink-soft);
+}
+
+/* What the game reports: a plain status line, like its score display. */
+.report {
+  max-width: 40ch;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--round);
+}
+
+/* --- Connect --------------------------------------------------------------------------- */
+
+.steps {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.steps > li {
+  padding-left: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.steps > li::marker {
+  font: 800 1.3rem var(--round);
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  max-width: none;
+  padding: 0.9rem 1rem 0.9rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--sky-pale);
+}
+
+.address__value {
+  flex: 1 1 16rem;
+  font:
+    600 1.05rem/1.4 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.address__copy {
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 1rem/1.2 var(--round);
+  cursor: pointer;
+}
+
+.address__copy:hover {
+  background: var(--grass-deep);
+}
+
+.prompts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: start;
+}
+
+/* Styled as a message you would send. */
+.prompts__item {
+  padding: 0.6rem 1rem;
+  border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+  background: var(--grass-deep);
+  color: var(--paper);
+}
+
+/* --- Cave: the second half, in the dark ------------------------------------------------ */
+
+.cave {
+  background: var(--cave);
+  color: #f1e9fb;
+  overflow: hidden;
+}
+
+.cave a {
+  color: var(--ember);
+}
+
+.cave :focus-visible {
+  outline-color: var(--ember);
+}
+
+.cave__grid {
+  display: grid;
+  gap: 2.5rem 4rem;
+  padding: clamp(3rem, 8vw, 5rem) 0 2rem;
+}
+
+@media (min-width: 56rem) {
+  .cave__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.plain {
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+  max-width: 58ch;
+}
+
+.plain li {
+  margin-bottom: 0.6rem;
+}
+
+.lava {
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translateY(0.25rem);
+}
+
+.foot {
+  background: #170d27;
+  color: #d9cdea;
+  font-size: 1rem;
+}
+
+.foot a {
+  color: #ffffff;
+}
+
+.foot :focus-visible {
+  outline-color: var(--ember);
+}
+
+.foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 2rem 0 2.5rem;
+}
+
+.foot__inner p {
+  margin: 0;
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scene__runner {
+    animation: none;
+  }
+}

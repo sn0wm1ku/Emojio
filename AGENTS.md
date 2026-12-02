@@ -14,8 +14,11 @@ prop; the interaction is the product. Read `README.md` for how to run it and
   test). The coaching lives in tool **results**: each says what happened and exactly what to
   do next, in the user's language. A change to that wording is a behaviour change: update the
   tests that match on it.
-- **The privacy policy describes the code.** `src/server/site.ts` holds the home page and the
-  policy. If a change makes the server keep, log or send anything new, change the policy in
+- **The home page is a Vue page** in `packages/emojio-worker/src/site/`, served as static
+  assets. It is laid out like the game (sky, ground tiles, then the cave) and loads nothing
+  from other sites: no web fonts, no analytics, images bundled with it.
+- **The privacy policy describes the code.** `packages/emojio/src/server/site.ts` holds the
+  policy, served without JavaScript. If a change makes the server keep, log or send anything new, change the policy in
   the same commit.
 - **The view never acts on its own timer.** It reports events and waits to be told.
 

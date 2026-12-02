@@ -139,7 +139,8 @@ quit and reopen the app:
 ## Deploy your own (Cloudflare)
 
 `packages/emojio-worker` serves the same tools over Streamable HTTP at `/mcp` as a Cloudflare
-Worker, with one Durable Object per game. It uses Cloudflare's
+Worker, with one Durable Object per game. The same Worker serves the home page (a small Vue
+page in `src/site/`, built by Vite into static assets) and the privacy policy at `/privacy`. It uses Cloudflare's
 [`cf` CLI](https://developers.cloudflare.com/cf/), installed in the project.
 
 1. In `packages/emojio-worker/cloudflare.config.ts`, put your own account id (or set

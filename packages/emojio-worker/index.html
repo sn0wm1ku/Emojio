@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emojio: an emoji game hosted by an AI model</title>
+    <meta
+      name="description"
+      content="Emojio is an emoji platform game served as an MCP App, built to show a game and an AI model reacting to each other."
+    />
+    <meta name="theme-color" content="#8ed4ff" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%83%E2%80%8D%E2%99%80%EF%B8%8F%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Shown until the page's script runs, and kept if it never does. -->
+      <main
+        style="max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; font: 1.1rem/1.6 system-ui"
+      >
+        <h1>Emojio</h1>
+        <p>
+          An emoji platform game served as an MCP App, built to show a game and an AI model reacting
+          to each other. Add <code>/mcp</code> on this site as a custom connector in an MCP host
+          such as Claude, then say "Let's play Emojio."
+        </p>
+        <p>
+          <a href="https://github.com/sn0wm1ku/Emojio">Source on GitHub</a>,
+          <a href="/privacy">privacy policy</a>,
+          <a href="mailto:sn0wm1ku@yukihime.cc">sn0wm1ku@yukihime.cc</a>.
+        </p>
+      </main>
+    </div>
+    <script type="module" src="/src/site/main.ts"></script>
+  </body>
+</html>
