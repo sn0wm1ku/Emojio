@@ -1,4 +1,5 @@
 node_modules/
 outputs/
 .cloudflare/
+.claude/worktrees/
 pnpm-lock.yaml
