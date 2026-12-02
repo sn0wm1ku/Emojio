@@ -15,6 +15,15 @@ conversation around it:
 
 Nothing in that exchange is typed by you. The game and the model talk through the server.
 
+| The model welcomes you in the game                                                          | Sunny Meadow                                                                             |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![The model's welcome in a speech bubble over the title screen](docs/images/01-welcome.png) | ![The athlete running through Sunny Meadow](docs/images/02-sunny-meadow.png)             |
+| **Lava Cave**                                                                               | **After a game over, a tip for that stage**                                              |
+| ![The athlete running over lava in Lava Cave](docs/images/03-lava-cave.png)                 | ![The model's encouragement and tip after a game over](docs/images/04-game-over-tip.png) |
+
+The speech-bubble text in these images is sample text of the kind the model writes; the game
+itself shows no words.
+
 ## Try it
 
 A public instance runs on Cloudflare, with no sign-in:

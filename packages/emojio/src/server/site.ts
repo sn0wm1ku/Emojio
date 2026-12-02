@@ -173,7 +173,8 @@ service, are kept by Cloudflare for a limited time, and are covered by
 policy. Emojio has no access to it.</p>
 
 <h2>Children</h2>
-<p>Emojio is not directed at children and collects no information from anyone.</p>
+<p>Emojio is a technical demonstration for people who use AI hosts and connectors. It is not
+directed at children. It collects no information from anyone, of any age.</p>
 
 <h2>Changes and contact</h2>
 <p>If this policy changes, the date above changes with it. The server's source code is public,
