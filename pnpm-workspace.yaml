@@ -1,0 +1,17 @@
+packages:
+  - packages/*
+
+# Added by pnpm on first install: vite 8.4.1 is newer than pnpm's minimum release age.
+allowBuilds:
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - vite@8.4.1
+
+# eslint-plugin-functional pulls in a deepmerge-ts with a High advisory (GHSA-ggr8-5vv4-36mx).
+# Remove once the plugin depends on a patched version. See docs/adr/0001.
+overrides:
+  deepmerge-ts: ^8.0.2
+  # Cloudflare's local dev tooling (miniflare) pulls in a ws with a High advisory
+  # (GHSA-37g9-w4hg-h9qr). Development only; remove once miniflare depends on ws >= 8.23.
+  ws: ^8.23.0

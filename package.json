@@ -1,0 +1,22 @@
+{
+  "name": "emojio-repository",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --silent --filter emojio run dev",
+    "play": "pnpm --filter emojio run play",
+    "build": "pnpm --filter emojio run build",
+    "test": "pnpm --filter emojio run test",
+    "format": "prettier --write .",
+    "dev:http": "pnpm --filter emojio run build && pnpm --filter emojio-worker run dev",
+    "deploy": "pnpm --filter emojio run build && pnpm --filter emojio-worker run deploy",
+    "check": "prettier --check . && pnpm --filter emojio run check && pnpm --filter emojio-worker run check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

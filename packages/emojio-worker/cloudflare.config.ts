@@ -1,0 +1,21 @@
+import { bindings, defineConfig, exports } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  // The sn0wm1ku Cloudflare account. CLOUDFLARE_ACCOUNT_ID overrides it.
+  accountId: "fc8748feecf4223ae28b82c1e65417fa",
+  worker: {
+    name: "emojio",
+    compatibilityDate: "2026-11-27",
+    entrypoint,
+    exports: {
+      // One room per game. Rooms keep their state in memory; SQLite is the storage engine
+      // Cloudflare requires for new classes.
+      GameRoom: exports.durableObject({ storage: "sqlite" }),
+    },
+    env: {
+      ROOMS: bindings.durableObject({ worker: "emojio", exportName: "GameRoom" }),
+    },
+    observability: { enabled: true },
+  },
+});
