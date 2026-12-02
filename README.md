@@ -26,6 +26,10 @@ https://emojio.yukihime.cc/mcp
 Add that URL as a custom connector in an MCP host that supports MCP Apps (for example Claude),
 start a new chat, and say "play Emojio". It is a demo server with no uptime promise.
 
+- Home page: <https://emojio.yukihime.cc>
+- Privacy policy: <https://emojio.yukihime.cc/privacy>
+- Support: <sn0wm1ku@yukihime.cc>, or open an issue in this repository
+
 To play the game alone in a browser, without a model, see [Run it locally](#run-it-locally).
 
 ## How to play

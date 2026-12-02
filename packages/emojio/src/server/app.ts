@@ -142,7 +142,8 @@ const describe = (
           `finished with ${lives} of ${LIVES} lives.`,
         "The game is finished, but its window stays open until you close it. Call " +
           "end-emojio now, with the same game id, and say your congratulations: name the " +
-          `coins they banked and the lives they kept. ${SAY_HINT} Do not call ` +
+          "coins they banked and the lives they kept. Make it a real send-off: that line is " +
+          `the one thing left on screen where the game was. ${SAY_HINT} Do not call ` +
           "await-emojio-event again.",
       );
 };
@@ -163,15 +164,11 @@ export const buildServer = (deps: Deps): McpServer => {
       description:
         "Open Emojio, a small side-scrolling platform game drawn entirely with emoji, for the " +
         "user to play with the keyboard or touch. Optionally choose the starting stage " +
-        `(${stageList}). This returns as soon as the game is on screen, with a game id; it ` +
-        "does not wait for the game to end. Emojio is a showcase of a game and you reacting " +
-        "to each other, and the game screen has no words of its own, so you host it. Run the " +
-        "show in this order: (1) call play-emojio and note its game id; (2) call " +
-        "await-emojio-event with that id, saying a welcome with the controls and rules; (3) " +
-        "each time await-emojio-event returns, do what its result says: after GAME OVER call " +
-        "it again with encouragement and a tip, after ALL CLEAR call end-emojio with " +
-        "congratulations; (4) end with one short line in the chat. " +
-        HOSTING,
+        `(${stageList}). Returns as soon as the game is on screen, with a game id, the ` +
+        "controls and the rules; it does not wait for the game to end. The game screen shows " +
+        "no words of its own: text passed to await-emojio-event appears in a speech bubble " +
+        "inside the game, game events are returned by that tool, and end-emojio closes the " +
+        "game window.",
       // Strict: unknown fields are rejected rather than silently ignored.
       inputSchema: z.strictObject({
         stage: z
@@ -182,7 +179,7 @@ export const buildServer = (deps: Deps): McpServer => {
           .optional()
           .describe(`Stage to start on: ${stageList}. Defaults to 1.`),
       }),
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI } },
     },
     async ({ stage }) => {
@@ -221,13 +218,13 @@ export const buildServer = (deps: Deps): McpServer => {
     {
       title: "Speak to the Emojio player, then wait for a game event",
       description:
-        'Two things in one call. First, if "say" is given, show those words to the player in ' +
-        "a speech bubble inside the game. Then wait for the Emojio game that play-emojio " +
-        "opened to report an outcome, and return it: GAME OVER (out of lives) or ALL CLEAR " +
-        "(every stage cleared). Call it right after play-emojio, and again whenever its " +
-        "result tells you to. It is long-running: run it as a task where the client supports " +
-        `tasks. Without a task it returns NO EVENT YET after ${deps.modelWaitMs / 1000} ` +
-        `seconds if nothing has happened; then call it again with no "say". ${HOSTING}`,
+        'Shows text to the Emojio player, then waits for the next game event. If "say" is ' +
+        "given, the text appears in a speech bubble inside the game that play-emojio opened. " +
+        "The call then waits for that game to report an outcome and returns it: GAME OVER " +
+        "(out of lives) or ALL CLEAR (every stage cleared). It is long-running: it can run as " +
+        "a task where the client supports tasks. Without a task it returns NO EVENT YET after " +
+        `${deps.modelWaitMs / 1000} seconds if nothing has happened, and can be called again ` +
+        "to keep waiting.",
       inputSchema: z.strictObject({
         game: gameIdSchema.describe(GAME_HINT),
         say: speechSchema
@@ -238,7 +235,7 @@ export const buildServer = (deps: Deps): McpServer => {
               "keep listening without changing the bubble.",
           ),
       }),
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async ({ game, say }, ctx) => {
       const room = rooms(game);
@@ -280,12 +277,10 @@ export const buildServer = (deps: Deps): McpServer => {
     {
       title: "Close the Emojio game",
       description:
-        "Close the Emojio game window that play-emojio opened, optionally leaving the player " +
-        "a last line. Call it when await-emojio-event returns ALL CLEAR, or when the user " +
-        "says they have finished playing. The game stops and its window shrinks to that " +
-        "one line; it cannot be reopened, only started again with play-emojio. Make the last " +
-        "line a real send-off: it is the one thing left on screen. After ALL CLEAR, name the " +
-        "coins they banked and the lives they kept.",
+        "Closes the Emojio game window that play-emojio opened. The game stops and its window " +
+        'shrinks to one line showing the optional "say" text. For use when the game is ' +
+        "finished (await-emojio-event returned ALL CLEAR) or the user has finished playing. A " +
+        "closed game cannot be reopened; play-emojio starts a new one.",
       inputSchema: z.strictObject({
         game: gameIdSchema.describe(GAME_HINT),
         say: speechSchema
@@ -295,7 +290,12 @@ export const buildServer = (deps: Deps): McpServer => {
               `${MAX_SPEECH} characters. It stays on screen where the game was.`,
           ),
       }),
-      annotations: { readOnlyHint: false, openWorldHint: false, idempotentHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ game, say }) => {
       const heard = await rooms(game).say({ say, close: true }, deps.viewGraceMs);
@@ -323,6 +323,7 @@ export const buildServer = (deps: Deps): McpServer => {
       description:
         "Used by the Emojio game view to report that the game ended. Not for the model to call.",
       inputSchema: z.strictObject({ game: gameIdSchema, event: gameEventSchema }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI, visibility: ["app"] } },
     },
     async ({ game, event }) => {
@@ -343,6 +344,7 @@ export const buildServer = (deps: Deps): McpServer => {
       description:
         "Used by the Emojio game view to receive what the model says. Not for the model to call.",
       inputSchema: z.strictObject({ game: gameIdSchema, seen: z.string().max(100) }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI, visibility: ["app"] } },
     },
     async ({ game, seen }, ctx) => {

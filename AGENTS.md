@@ -9,9 +9,14 @@ prop; the interaction is the product. Read `README.md` for how to run it and
 - **The model hosts the game.** The game screen has no words of its own. What the model says
   appears in a speech bubble in the game; game events come back to the model as tool results;
   the model closes the game window. Keep text off the game screen.
-- **Tool descriptions and results are part of the product.** They tell the model what happened
-  and exactly what to do next, in the user's language. A change to their wording is a behaviour
-  change: update the tests that match on it.
+- **Tool descriptions and results are part of the product.** A description says what the tool
+  does and nothing about how the model should behave (a connector-directory rule, enforced by a
+  test). The coaching lives in tool **results**: each says what happened and exactly what to
+  do next, in the user's language. A change to that wording is a behaviour change: update the
+  tests that match on it.
+- **The privacy policy describes the code.** `src/server/site.ts` holds the home page and the
+  policy. If a change makes the server keep, log or send anything new, change the policy in
+  the same commit.
 - **The view never acts on its own timer.** It reports events and waits to be told.
 
 ## Layout

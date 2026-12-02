@@ -130,6 +130,15 @@ until the game ends or the wait limit is reached.
 - **Rooms are not persisted.** An idle room may be restarted by the platform and forget its
   latest post. Accepted for a demo.
 
+## Amendment: descriptions describe, results coach (2026-12-02)
+
+Anthropic's connector directory requires that a tool description say what the tool does and not
+tell the model how to behave, and that every tool carry a title and a read-only or destructive
+hint. The hosting guidance and the "call this next" instructions therefore moved out of the
+three model-facing descriptions and now live only in tool results, where the tool is reporting
+what happened. All five tools are annotated. A test enforces both. Whether the model hosts as
+well without the guidance in the descriptions has to be re-checked in a real host.
+
 ## Dependency added
 
 | Dependency                              | Reason                                                                   | Assessment                                  | Monitoring                       | Exit                                      |

@@ -160,6 +160,23 @@ test("the server offers the game tool, the wait tool and the view's two tools", 
     assert.deepEqual(speechTool?._meta?.["ui"], viewOnly);
   }));
 
+// What a connector directory checks on every tool: a title, a read-only or destructive hint,
+// a short name, and a description that says what the tool does rather than how to behave.
+test("every tool is titled and annotated, and its description describes the tool", () =>
+  withServer(async (client) => {
+    const { tools } = await client.listTools();
+    tools.forEach((tool) => {
+      assert.ok(tool.title, `${tool.name} has a title`);
+      assert.ok(tool.name.length <= 64);
+      const hints = tool.annotations ?? {};
+      assert.ok(
+        hints.readOnlyHint === true || hints.destructiveHint !== undefined,
+        `${tool.name} says whether it only reads or may destroy`,
+      );
+      assert.doesNotMatch(tool.description ?? "", /You are|Be warm|right now|Do not write/);
+    });
+  }));
+
 // On a shared server many people play at once; a game id is what keeps them apart.
 test("each game has its own id, and one game does not hear another's event", () =>
   withServer(async (client) => {

@@ -69,8 +69,9 @@ Re-measure when the host updates; record changes in `docs/adr/0002-game-events-a
 ## Change a tool or its wording
 
 1. Load the `harness-engineering` skill.
-2. Edit `packages/emojio/src/server/app.ts`. Every result must say what happened and the one
-   next action. Keep "in the user's language" and the `say` hint.
+2. Edit `packages/emojio/src/server/app.ts`. A tool **description** only says what the tool
+   does; instructions to the model go in **results**. Every result must say what happened and
+   the one next action. Keep "in the user's language" and the `say` hint.
 3. Update the assertions in `server.test.ts` that match on the wording.
 4. Wording only proves itself in a real host: do the Claude Desktop test above.
 
