@@ -169,6 +169,8 @@ test("every tool is titled and annotated, and its description describes the tool
       assert.ok(tool.title, `${tool.name} has a title`);
       assert.ok(tool.name.length <= 64);
       const hints = tool.annotations ?? {};
+      // The directory's portal reads the title from the annotations.
+      assert.equal(hints.title, tool.title, `${tool.name} repeats its title in its annotations`);
       assert.ok(
         hints.readOnlyHint === true || hints.destructiveHint !== undefined,
         `${tool.name} says whether it only reads or may destroy`,

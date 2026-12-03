@@ -6,11 +6,14 @@
     <meta name="color-scheme" content="light dark" />
     <title>Emojio</title>
     <style>
+      /* Page and text use the host's style tokens; the fallbacks serve a plain browser tab.
+         light-dark() follows the host's theme once main.ts applies it, and the system's
+         until then. */
       :root {
-        --color-page: #ffffff;
-        --color-text: #1a1a1a;
-        --color-accent: #1d4ed8;
-        --color-on-accent: #ffffff;
+        --color-page: var(--color-background-primary, light-dark(#ffffff, #16161a));
+        --color-text: var(--color-text-primary, light-dark(#1a1a1a, #f2f2f2));
+        --color-accent: light-dark(#1d4ed8, #93c5fd);
+        --color-on-accent: light-dark(#ffffff, #10203a);
         --color-scrim: rgb(0 0 0 / 0.72);
         --color-on-scrim: #ffffff;
         --color-bubble: #ffffff;
@@ -22,20 +25,11 @@
         --focus-ring: 0.1875rem solid var(--color-accent);
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --color-page: #16161a;
-          --color-text: #f2f2f2;
-          --color-accent: #93c5fd;
-          --color-on-accent: #10203a;
-        }
-      }
-
       body {
         margin: 0;
         background: var(--color-page);
         color: var(--color-text);
-        font-family: system-ui, sans-serif;
+        font-family: var(--font-sans, system-ui, sans-serif);
       }
 
       .game {
