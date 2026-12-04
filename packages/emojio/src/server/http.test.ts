@@ -78,3 +78,29 @@ test("over HTTP, two separate clients meet in one game's room", { skip }, async 
   assert.match(textOf(ended), /The game window is closing/);
   assert.match(textOf(await closing), /Bravo.*close\\":true/);
 });
+
+// On the Worker the room is a Durable Object, reached by RPC. A wait given up just before the
+// answer must still be cancelled there, or a later report would claim it was delivered.
+test(
+  "over HTTP, words no view receives return NOT SHOWN and the wait stops listening",
+  { skip },
+  async (t) => {
+    const model = await connect();
+    t.after(() => model.close());
+    const opened = await model.callTool({ name: "play-emojio", arguments: {} });
+    const game = gameIdIn(textOf(opened));
+    assert.ok(game.some);
+
+    const waited = await model.callTool(
+      { name: "await-emojio-event", arguments: { game: game.value, say: "Hello" } },
+      { timeout: 20000 },
+    );
+    assert.match(textOf(waited), /NOT SHOWN/);
+    await sleep(500);
+    const reported = await model.callTool({
+      name: "report-emojio-event",
+      arguments: { game: game.value, event: { kind: "game_over", stage: 1, total: 0, lives: 0 } },
+    });
+    assert.match(textOf(reported), /"undelivered"/);
+  },
+);

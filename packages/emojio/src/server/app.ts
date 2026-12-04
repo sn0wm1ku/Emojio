@@ -67,7 +67,8 @@ export const DEFAULT_TIMING = {
   modelWaitMs: 50 * 1000,
   viewWaitMs: 30 * 1000,
   modelGraceMs: 15 * 1000,
-  viewGraceMs: 3 * 1000,
+  // Long enough for a game window that is still loading: words nobody receives end the hosting.
+  viewGraceMs: 10 * 1000,
 };
 
 // A plain (non-task) wait is re-called by the model while the user plays. This bounds it:
@@ -108,6 +109,16 @@ const TIPS: readonly string[] = [
   "hold Space longer to clear the pit, and land on the snail to squash it",
   "stay small and walk under the ghost without jumping, and hop the lava one platform at a time",
 ];
+
+// What the model is told when its words reached no game window: the window has not loaded, or
+// the client cannot run the speech bubble (reported from a mobile client, 2026-12).
+const NOT_SHOWN = text(
+  "NOT SHOWN. No game window received your words, so the user has not seen them. The game " +
+    "may not have loaded yet, or this app may not support the speech bubble.",
+  "Write the same words in the chat now, in the user's language, and end your turn. Do not " +
+    "call await-emojio-event again for this game. If the user tells you how a game went, " +
+    "answer in the chat.",
+);
 
 // What the model is told when a wait ends. Each ending says what happened and what to do next.
 // `mayRetry` is false for a task, which already waited its whole time-to-live.
@@ -267,6 +278,12 @@ export const buildServer = (deps: Deps): McpServer => {
         said: say?.length ?? 0,
         bubbleShown: shown,
       });
+      if (shown === false) {
+        // Waiting on would leave the user with nothing on screen and the model silent. The event
+        // wait is cancelled so a later report comes back undelivered and the view drafts it in chat.
+        wait.cancel();
+        return NOT_SHOWN;
+      }
       const result = wait.promise.then(async (event) =>
         describe(event, await room.countEmptyWaits(event.some), !asTask),
       );

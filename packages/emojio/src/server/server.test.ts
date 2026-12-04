@@ -246,6 +246,21 @@ test("closing with no game window listening is reported as not confirmed", () =>
     assert.match(textOf(closing), /Do not call end-emojio again/);
   }));
 
+// A client that never runs the game view (reported from mobile): the model must hear at once
+// that its words were not seen, rather than wait while the user sees nothing.
+test("words no game window receives return NOT SHOWN at once, telling the model to use the chat", () =>
+  withServer(async (client) => {
+    const { game } = await play(client);
+    const waited = await client.callTool(
+      { name: "await-emojio-event", arguments: { game, say: "Hello" } },
+      { timeout: 3000 },
+    );
+    assert.match(textOf(waited), /NOT SHOWN/);
+    assert.match(textOf(waited), /Write the same words in the chat now/);
+    // That wait has stopped listening, so a later event falls back to the view's chat draft.
+    assert.match(await report(client, game, "game_over"), /"undelivered"/);
+  }));
+
 test("words already on screen are not sent to the view again", () =>
   withServer(async (client) => {
     const { game } = await play(client);

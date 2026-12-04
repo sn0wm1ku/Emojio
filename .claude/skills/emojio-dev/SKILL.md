@@ -15,14 +15,16 @@ before changing code.
 2. The view reads the game id from that tool result and starts long-polling
    `next-emojio-speech`.
 3. Model calls `await-emojio-event` with the id and a `say`. The words go to the view's bubble.
-   The call then waits up to 50 seconds for a game event.
+   The call then waits up to 50 seconds for a game event. If no view takes the words within the
+   grace period, it returns NOT SHOWN at once instead: the model writes the words in the chat and
+   ends its turn.
 4. No event: the result says NO EVENT YET and the model calls again (up to 12 times).
 5. Game over or all clear: the view calls `report-emojio-event`. The model's wait returns it.
 6. After GAME OVER the model calls `await-emojio-event` again with encouragement. After ALL
    CLEAR it calls `end-emojio`, and the view closes when it receives that.
 
 Both sides wait by re-calling, which leaves short gaps. A post that lands in a gap is held for
-a grace period (15 s for the model, 3 s for the view) and the next wait picks it up.
+a grace period (15 s for the model, 10 s for the view) and the next wait picks it up.
 
 ## Test a change in Claude Desktop
 
