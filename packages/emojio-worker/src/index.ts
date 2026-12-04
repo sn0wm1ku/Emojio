@@ -2,7 +2,7 @@
 // A thin shell around the server core in the emojio package. Each request builds a server,
 // answers, and is forgotten; what lasts between requests is the game's room, a Durable Object
 // that the model's calls and the game view's calls both reach.
-import { DurableObject, env } from "cloudflare:workers";
+import { DurableObject, env, waitUntil } from "cloudflare:workers";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import html from "../../../outputs/emojio/mcp-app.html?raw";
 import { none, type Option } from "../../emojio/src/fp.ts";
@@ -48,7 +48,8 @@ const waitOn = <T>(
   const waitId = crypto.randomUUID();
   return {
     promise: begin(waitId).catch(() => none),
-    cancel: () => void cancel(waitId).catch(() => undefined),
+    // Kept alive past the response: a cancel sent just before answering must still reach the room.
+    cancel: () => waitUntil(cancel(waitId).catch(() => undefined)),
   };
 };
 
