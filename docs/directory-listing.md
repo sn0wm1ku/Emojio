@@ -32,7 +32,7 @@ submitting.
 | Documentation  |             | <https://github.com/sn0wm1ku/Emojio>                                        |
 | Privacy policy |             | <https://emojio.yukihime.cc/privacy>                                        |
 | Support        |             | <sn0wm1ku@yukihime.cc>                                                      |
-| Icon           | optional    | Left empty: the portal uses the favicon from the server's URL               |
+| Icon URL       | optional    | `https://emojio.yukihime.cc/logo.svg`                                       |
 
 **Description** (2,000 characters at most; this is about 650)
 
@@ -153,10 +153,7 @@ Run both commands again after each deployment.
 - [ ] Play a full game in Claude with the deployed server, once in the light theme and once in
       the dark, and confirm the model still hosts well.
 - [ ] Retake the screenshots inside Claude during that play-through.
-- [ ] Check the icon. The portal's form (seen 2 December 2026) makes it optional and uses the
-      favicon from the server's URL. The home page's favicon is an inline emoji, and the form's
-      preview showed a plain "E"; if the listing needs a picture, serve a real `/favicon.ico` or
-      give the form a custom icon URL.
+- [ ] Set the Icon URL to `/logo.svg` on the deployed site (see [Review feedback](#review-feedback)).
 - [ ] After deploying, reconnect the connector in the form's Source step. Its Content step
       reads the tools live and asked for `annotations.title` on each, which the code now sends.
 - [ ] Confirm `sn0wm1ku@yukihime.cc` receives mail: review updates and security reports go there.
@@ -173,6 +170,23 @@ Run both commands again after each deployment.
 
 After publication, tell Anthropic of material changes to the tools, their descriptions, the data
 practices or the server address (Software Directory Policy, 3H). The URL slug cannot change.
+
+## Review feedback
+
+**17 December 2026, automatic, changes requested.** Two reasons:
+
+1. The game page could not be read, or has payment code or card fields. The page was 252 KB,
+   far under the 2 MB limit, and has no payment code, so two causes are likely: it was minified
+   to one 144 KB line, and the bundled Zod library carries the words "credit card number" in its
+   error messages. The page is now built unminified and without those words, and a test keeps it
+   so. The review does not say which cause it was. One part stays shortened: the MCP Apps SDK
+   (about 34 KB) is published only in minified form.
+2. No logo. The icon was an emoji in a `data:` address. It is now a file, `/logo.svg`. Set the
+   Icon URL field above; the favicon route reads the main domain (`yukihime.cc`), which is a
+   different site.
+
+After deploying: read the tools again in the portal, set the Icon URL, and resubmit. Editing the
+listing gives up the one appeal against that decision.
 
 ## Sources
 

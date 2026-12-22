@@ -364,6 +364,18 @@ test("the game page is one self-contained MCP App HTML document", () =>
     assert.doesNotMatch(html, /<(script|link|img)[^>]+(src|href)=["']https?:/);
   }));
 
+// The connector directory reads the page automatically: it turned down a minified build whose
+// bundled validation library mentions credit cards.
+test("the game page is readable code within the directory's size limit, with no payment words", () =>
+  withServer(async (client) => {
+    const { contents } = await client.readResource({ uri: VIEW_URI });
+    const page = contents[0];
+    const html = page && "text" in page ? page.text : "";
+    assert.ok(Buffer.byteLength(html) < 2_000_000, "the page is under 2 MB");
+    assert.match(html, /\bclampStage = /, "the page's own code keeps its names");
+    assert.doesNotMatch(html, /credit.?card|card.?number|cvv|cvc|currency|iban|payment|checkout/i);
+  }));
+
 test("opening the game on stage 2 reports the stage by name", () =>
   withServer(async (client) => {
     assert.match((await play(client, { stage: 2 })).text, /stage 2 of 2 \(Lava Cave\)/);

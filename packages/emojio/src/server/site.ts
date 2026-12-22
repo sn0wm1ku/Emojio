@@ -31,11 +31,6 @@ const STYLE = `
     border-top: 2px solid var(--line); }
 `;
 
-// The favicon is an inline emoji, so the page asks the server for nothing else.
-const ICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E" +
-  "%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%83%E2%80%8D%E2%99%80%EF%B8%8F%3C/text%3E%3C/svg%3E";
-
 export const privacyPage = (): string => `<!doctype html>
 <html lang="en">
 <head>
@@ -43,7 +38,7 @@ export const privacyPage = (): string => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emojio privacy policy</title>
 <meta name="description" content="What the Emojio demonstration server does and does not do with data.">
-<link rel="icon" href="${ICON}">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>${STYLE}</style>
 </head>
 <body>
@@ -113,7 +108,7 @@ so every statement here can be checked in the
 export const PAGE_HEADERS: Readonly<Record<string, string>> = {
   "content-type": "text/html; charset=utf-8",
   "content-security-policy":
-    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; " +
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; " +
     "form-action 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
