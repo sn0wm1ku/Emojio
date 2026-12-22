@@ -17,6 +17,7 @@ on 2 December 2026. Check them again before submitting.
 | Privacy policy | <https://emojio.yukihime.cc/privacy>                                        |
 | Documentation  | <https://github.com/sn0wm1ku/Emojio>                                        |
 | Support        | <sn0wm1ku@yukihime.cc>                                                      |
+| Icon URL       | `https://emojio.yukihime.cc/logo.svg`                                       |
 
 **Description**
 
@@ -59,3 +60,19 @@ appears in the host.
 - [ ] Confirm `sn0wm1ku@yukihime.cc` receives mail.
 - [ ] Add a rate limit (risk R8 in `risk-register.md`).
 - [ ] Re-read the submission guide and policy for changes.
+
+## Review feedback
+
+**17 December 2026, automatic, changes requested.** Two reasons:
+
+1. The game page could not be read, or has payment code or card fields. The page was 252 KB,
+   far under the 2 MB limit, and has no payment code, so two causes are likely: it was minified
+   to one 144 KB line, and the bundled Zod library carries the words "credit card number" in its
+   error messages. The page is now built unminified and without those words, and a test keeps it
+   so. The review does not say which cause it was.
+2. No logo. The icon was an emoji in a `data:` address. It is now a file, `/logo.svg`. Set the
+   Icon URL field above; the favicon route reads the main domain (`yukihime.cc`), which is a
+   different site.
+
+After deploying: read the tools again in the portal, set the Icon URL, and resubmit. Editing the
+listing gives up the one appeal against that decision.
