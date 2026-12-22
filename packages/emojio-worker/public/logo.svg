@@ -3,8 +3,6 @@
   <rect width="512" height="512" fill="#8ed4ff"/>
   <rect y="392" width="512" height="120" fill="#7a4720"/>
   <rect y="392" width="512" height="40" fill="#17b317"/>
-  <circle cx="256" cy="232" r="160" fill="#ffd23f" stroke="#14202b" stroke-width="16"/>
-  <ellipse cx="204" cy="196" rx="18" ry="30" fill="#14202b"/>
-  <ellipse cx="308" cy="196" rx="18" ry="30" fill="#14202b"/>
-  <path d="M164 256a92 92 0 0 0 184 0z" fill="#14202b"/>
+  <!-- The emoji faces left; it is mirrored to run right, as in the game. -->
+  <text transform="translate(256 362) scale(-1 1)" text-anchor="middle" font-size="340" font-family="'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif">🏃‍♀️</text>
 </svg>
