@@ -69,7 +69,8 @@ appears in the host.
    far under the 2 MB limit, and has no payment code, so two causes are likely: it was minified
    to one 144 KB line, and the bundled Zod library carries the words "credit card number" in its
    error messages. The page is now built unminified and without those words, and a test keeps it
-   so. The review does not say which cause it was.
+   so. The review does not say which cause it was. One part stays shortened: the MCP Apps SDK
+   (about 34 KB) is published only in minified form.
 2. No logo. The icon was an emoji in a `data:` address. It is now a file, `/logo.svg`. Set the
    Icon URL field above; the favicon route reads the main domain (`yukihime.cc`), which is a
    different site.

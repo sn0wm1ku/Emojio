@@ -371,7 +371,7 @@ test("the game page is readable code within the directory's size limit, with no 
     const html = page && "text" in page ? page.text : "";
     assert.ok(Buffer.byteLength(html) < 2_000_000, "the page is under 2 MB");
     assert.match(html, /\bclampStage = /, "the page's own code keeps its names");
-    assert.doesNotMatch(html, /credit.?card|card.?number|cvv|cvc|payment|checkout/i);
+    assert.doesNotMatch(html, /credit.?card|card.?number|cvv|cvc|currency|iban|payment|checkout/i);
   }));
 
 test("opening the game on stage 2 reports the stage by name", () =>
