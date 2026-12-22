@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The home page. It is laid out like the game: it opens under Sunny Meadow's sky, and scrolls
 // down into the Lava Cave.
-import { ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import {
   CONTACT_EMAIL,
   EXAMPLE_PROMPTS,
@@ -55,7 +55,35 @@ const exchange: readonly { readonly from: "model" | "game"; readonly text: strin
 ];
 
 // Enough flames to cross the widest screen; the row clips the rest.
-const lava = "🔥".repeat(120);
+const FLAMES = 120;
+
+// The flames burn larger near the pointer, like icons in a dock. The page only reports where
+// the pointer is: `at` in flame widths from the row's left edge, and `near` from 1 (level with
+// the row) down to 0 (REACH_PX above or below it). The stylesheet turns those into a size.
+const REACH_PX = 200;
+const lava = ref<HTMLElement | null>(null);
+const pointer = ref({ at: 0, near: 0 });
+
+const follow = (event: PointerEvent): void => {
+  const flame = lava.value?.querySelector<HTMLElement>("span")?.offsetWidth ?? 0;
+  if (!lava.value || flame === 0) return;
+  const box = lava.value.getBoundingClientRect();
+  const away = Math.max(0, box.top - event.clientY, event.clientY - box.bottom);
+  pointer.value = {
+    at: (event.clientX - box.left) / flame,
+    near: Math.max(0, 1 - away / REACH_PX),
+  };
+};
+const settle = (): void => void (pointer.value = { ...pointer.value, near: 0 });
+
+onMounted(() => {
+  window.addEventListener("pointermove", follow, { passive: true });
+  document.documentElement.addEventListener("pointerleave", settle);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("pointermove", follow);
+  document.documentElement.removeEventListener("pointerleave", settle);
+});
 
 const copied = ref(false);
 const copy = async (): Promise<void> => {
@@ -201,7 +229,14 @@ const copy = async (): Promise<void> => {
           </p>
         </div>
       </div>
-      <div class="lava" aria-hidden="true">{{ lava }}</div>
+      <div
+        ref="lava"
+        class="lava"
+        aria-hidden="true"
+        :style="{ '--at': pointer.at, '--near': pointer.near }"
+      >
+        <span v-for="n in FLAMES" :key="n" :style="{ '--i': n - 1 }">🔥</span>
+      </div>
     </section>
   </main>
 

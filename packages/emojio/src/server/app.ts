@@ -80,6 +80,13 @@ const text = (...paragraphs: readonly string[]): CallToolResult => ({
   content: [{ type: "text", text: paragraphs.join("\n\n") }],
 });
 
+// A tool's title, in both places it is read: MCP clients read the top-level one, and the
+// connector directory reads the one in the annotations.
+const titled = (title: string, hints: Readonly<Record<string, boolean>>) => ({
+  title,
+  annotations: { title, ...hints },
+});
+
 const SAY_HINT =
   `Pass it as the "say" argument: plain text, at most ${MAX_SPEECH} characters, in the ` +
   "language the user has been using. The game shows it to the player in a speech bubble.";
@@ -160,7 +167,11 @@ export const buildServer = (deps: Deps): McpServer => {
     server,
     "play-emojio",
     {
-      title: "Play Emojio",
+      ...titled("Play Emojio", {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+      }),
       description:
         "Open Emojio, a small side-scrolling platform game drawn entirely with emoji, for the " +
         "user to play with the keyboard or touch. Optionally choose the starting stage " +
@@ -179,7 +190,6 @@ export const buildServer = (deps: Deps): McpServer => {
           .optional()
           .describe(`Stage to start on: ${stageList}. Defaults to 1.`),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI } },
     },
     async ({ stage }) => {
@@ -216,7 +226,11 @@ export const buildServer = (deps: Deps): McpServer => {
   const awaitEvent = server.registerTool(
     "await-emojio-event",
     {
-      title: "Speak to the Emojio player, then wait for a game event",
+      ...titled("Speak to the Emojio player, then wait for a game event", {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+      }),
       description:
         'Shows text to the Emojio player, then waits for the next game event. If "say" is ' +
         "given, the text appears in a speech bubble inside the game that play-emojio opened. " +
@@ -235,7 +249,6 @@ export const buildServer = (deps: Deps): McpServer => {
               "keep listening without changing the bubble.",
           ),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async ({ game, say }, ctx) => {
       const room = rooms(game);
@@ -275,7 +288,12 @@ export const buildServer = (deps: Deps): McpServer => {
   server.registerTool(
     "end-emojio",
     {
-      title: "Close the Emojio game",
+      ...titled("Close the Emojio game", {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }),
       description:
         "Closes the Emojio game window that play-emojio opened. The game stops and its window " +
         'shrinks to one line showing the optional "say" text. For use when the game is ' +
@@ -290,12 +308,6 @@ export const buildServer = (deps: Deps): McpServer => {
               `${MAX_SPEECH} characters. It stays on screen where the game was.`,
           ),
       }),
-      annotations: {
-        readOnlyHint: false,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
     },
     async ({ game, say }) => {
       const heard = await rooms(game).say({ say, close: true }, deps.viewGraceMs);
@@ -319,11 +331,14 @@ export const buildServer = (deps: Deps): McpServer => {
     server,
     "report-emojio-event",
     {
-      title: "Report an Emojio game event",
+      ...titled("Report an Emojio game event", {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+      }),
       description:
         "Used by the Emojio game view to report that the game ended. Not for the model to call.",
       inputSchema: z.strictObject({ game: gameIdSchema, event: gameEventSchema }),
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI, visibility: ["app"] } },
     },
     async ({ game, event }) => {
@@ -340,11 +355,10 @@ export const buildServer = (deps: Deps): McpServer => {
     server,
     "next-emojio-speech",
     {
-      title: "Wait for the model's next words",
+      ...titled("Wait for the model's next words", { readOnlyHint: true, openWorldHint: false }),
       description:
         "Used by the Emojio game view to receive what the model says. Not for the model to call.",
       inputSchema: z.strictObject({ game: gameIdSchema, seen: z.string().max(100) }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: VIEW_URI, visibility: ["app"] } },
     },
     async ({ game, seen }, ctx) => {

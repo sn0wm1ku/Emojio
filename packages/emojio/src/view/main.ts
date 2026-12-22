@@ -1,6 +1,12 @@
 // Browser entry point: a thin shell that turns DOM events into game input, steps the pure
 // game core at a fixed rate, and shows the result. No game rules live here.
-import { App } from "@modelcontextprotocol/ext-apps";
+import {
+  App,
+  applyDocumentTheme,
+  applyHostFonts,
+  applyHostStyleVariables,
+  type McpUiHostContext,
+} from "@modelcontextprotocol/ext-apps";
 import {
   DT,
   gameEvent,
@@ -294,7 +300,18 @@ app.ontoolresult = (result) => {
   listen("");
 };
 
-app.connect().catch((cause: unknown) => console.error("Emojio could not reach its host", cause));
+// The page takes the host's theme, style tokens and fonts, at connect and when they change.
+const adopt = (host: Partial<McpUiHostContext>): void => {
+  if (host.theme) applyDocumentTheme(host.theme);
+  if (host.styles?.variables) applyHostStyleVariables(host.styles.variables);
+  if (host.styles?.css?.fonts) applyHostFonts(host.styles.css.fonts);
+};
+app.onhostcontextchanged = adopt;
+
+app.connect().then(
+  () => adopt(app.getHostContext() ?? {}),
+  (cause: unknown) => console.error("Emojio could not reach its host", cause),
+);
 
 requestAnimationFrame((now) =>
   frame(context, {
